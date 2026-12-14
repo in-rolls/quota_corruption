@@ -1,16 +1,19 @@
-.PHONY: audit test sepri test-sepri lint-r
+.PHONY: audit test sepri test-sepri lint check
 
 audit:
-	python3 scripts/audit_tables.py
+	Rscript --vanilla scripts/audit_tables.R
 
 test:
-	python3 -m unittest discover -s tests -v
+	Rscript --vanilla tests/test_audit_tables.R
+	Rscript --vanilla tests/test_sepri.R
 
 sepri:
-	Rscript scripts/sepri_analysis.R
+	Rscript --vanilla scripts/sepri_analysis.R
 
 test-sepri:
-	Rscript tests/test_sepri.R
+	Rscript --vanilla tests/test_sepri.R
 
-lint-r:
-	Rscript -e 'x <- c(lintr::lint("scripts/sepri_analysis.R"), lintr::lint("tests/test_sepri.R")); print(x); stopifnot(length(x) == 0)'
+lint:
+	Rscript --vanilla -e 'x <- c(lintr::lint_dir("scripts"), lintr::lint_dir("tests")); print(x); stopifnot(length(x) == 0L)'
+
+check: audit test lint
